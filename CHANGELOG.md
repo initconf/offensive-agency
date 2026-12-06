@@ -3,6 +3,10 @@
 Versions are git tags. Each section is the message of that release's commit in
 the public repository.
 
+## v1.2.1
+
+- Tests: the cluster test also runs on Zeek 8.x. Its vendored ZeroMQ helper used a cast that only Zeek 9 parses, so the test failed there; detection was not affected.
+
 ## v1.2.0
 
 Fewer false positives, and a simpler way to supply the site config file.
