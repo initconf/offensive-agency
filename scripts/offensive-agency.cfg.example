@@ -39,6 +39,9 @@
 # "confirmed" = two independent fingerprint families; "probable" = one.
 #OffensiveAgency::min_level         confirmed
 #OffensiveAgency::include_cdn_ips   F
+# IPs the feed only knows because a listed URL's domain resolved there
+# (often shared front-ends); the domains themselves are always watched.
+#OffensiveAgency::watch_url_only_ips F
 # Ages are measured against the feed's newest observation (604800 = 7 days).
 #OffensiveAgency::max_ip_age        604800
 #OffensiveAgency::max_cloud_ip_age  259200

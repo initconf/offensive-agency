@@ -24,8 +24,8 @@ function never_drop(a: addr): bool
 
 hook Notice::policy(n: Notice::Info)
 	{
-	# Runs for every notice at the site; some site scripts build
-	# Notice::Info records without $note, so don't assume it is set.
+	# Runs for every notice, not only this package's; a Notice::Info
+	# record can be built without $note, so don't assume it is set.
 	if ( ! n?$note || n$note !in package_notes )
 		return;
 

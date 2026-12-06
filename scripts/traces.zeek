@@ -173,10 +173,15 @@ export {
 			$pat=/^strix\.gateway\.scarf\.sh$/, $desc="Strix telemetry gateway"],
 		["redamon-verify-dns"] = [$agent="redamon", $field="dns", $role="attack",
 			$pat=/^_redamon-verify\./, $desc="RedAmon domain ownership check"],
+		# OAST: only the per-test callback label counts (dnslog.cn hands out
+		# 6-character subdomains, interactsh 20+ character correlation
+		# ids). The bare domains, www and the services' own nameservers
+		# (ns1.oast.pro, which a resolver looks up whenever anyone
+		# checks the domain) are not callbacks.
 		["oast-dnslog"] = [$agent="cyberstrikeai|oast", $field="dns", $role="oast",
-			$pat=/(^|\.)dnslog\.cn$/, $desc="dnslog.cn out-of-band callback"],
+			$pat=/(^|\.)[a-z0-9]{6}\.dnslog\.cn$/, $desc="dnslog.cn out-of-band callback"],
 		["oast-interactsh"] = [$agent="strix|bugtraceai|oast", $field="dns", $role="oast",
-			$pat=/\.oast\.(pro|live|site|online|fun|me)$|(^|\.)interact\.sh$/,
+			$pat=/(^|\.)[a-z0-9]{20,}\.(oast\.(pro|live|site|online|fun|me)|interact\.sh)$/,
 			$desc="interactsh out-of-band callback"],
 		["oast-pentest-ai"] = [$agent="pentest-ai", $field="dns", $role="oast",
 			$pat=/(^|\.)r\.pentestai\.xyz$/, $desc="pentest-ai redirect probe callback"],

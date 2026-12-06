@@ -56,6 +56,9 @@ option                             default     purpose
 =================================  ==========  ===========================================
 ``min_level``                      confirmed   ``probable`` = one fingerprint family is enough
 ``include_cdn_ips``                F           CDN fronts serve thousands of unrelated sites
+``watch_url_only_ips``             F           IPs known only from resolving a listed URL
+                                               (often shared Google/Vercel fronts mislabelled
+                                               cloud/hosting); their domains are still watched
 ``max_ip_age``                     7 days      last seen within N of the feed's newest day
 ``max_cloud_ip_age``               3 days      cloud IPs get reassigned quickly
 ``ignore_hosts``                   {}          your scanners / pentest boxes / researchers
@@ -88,8 +91,9 @@ Agent_Running_Locally             a local host emits an agent's signature or cal
                                   / telemetry endpoints: someone runs an agent inside
 Agent_Implant_Or_Webshell         built-in C2 beacon (X-Implant-Token) or agent web-shell         agent+hosts
                                   manager: treat as a full intrusion
-OAST_Callback_Lookup              local host resolved dnslog.cn / interactsh: a blind             service+local
-                                  injection probably landed
+OAST_Callback_Lookup              local host resolved a dnslog.cn / interactsh callback name      service+local
+                                  (the per-test label, not the bare domain or its
+                                  nameservers): a blind injection probably landed
 Local_Host_Listed                 one of YOUR addresses runs an exposed agent console             address
 Feed_Problem                      fetch failures, empty/shrunk feed, stale data                   problem
 Agent_Low_Confidence              everything else: weak signatures, transit, ignored inbound       per finding
@@ -138,8 +142,8 @@ How false positives are kept down
         - Removals use purge_indicator=F: the same IP from another intel
           source (MISP, ...) is untouched.
 
-Replay check: two LBL captures (about 512k connections, 6.5k HTTP requests)
-produced zero findings with the live feed.
+Replay check: ordinary traffic without agent activity should produce no
+findings with the live feed; replay a capture of your own to confirm.
 
 Cluster design
 --------------
@@ -214,10 +218,11 @@ Not loaded by default. At LBL::
         @load offensive-agency/lbl
 
 Site settings (feed/ThreatDefence file locations, authorised scanners in
-``ignore_hosts``, ``lbl_drop_inbound``, never-drop nets) live in a config
-file kept outside the package. The package ships only
+``ignore_hosts``, ``lbl_drop_inbound``, never-drop nets) live in a site config
+file that is never part of the package. The package ships only
 ``scripts/lbl/lbl.cfg.example`` with placeholder values; copy it, fill it in,
-and register it in local.zeek::
+and either save it as ``scripts/lbl/lbl.cfg`` (registered automatically when
+present; git ignores it) or keep it elsewhere and register it in local.zeek::
 
         redef Config::config_files += { "/path/to/lbl.cfg" };
 

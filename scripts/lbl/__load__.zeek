@@ -8,11 +8,14 @@
 ##!
 ##! It does two things:
 ##!   1. Defines the options a site config file sets (scanner allowlist,
-##!      never-drop nets, drop switch). The package does NOT register any
-##!      config file: it ships only lbl.cfg.example (placeholder values).
-##!      The real site file lives outside the repo and is registered in
-##!      local.zeek with
-##!          redef Config::config_files += { "/path/to/lbl.cfg" };
+##!      never-drop nets, drop switch). The package ships only
+##!      lbl.cfg.example (placeholder values). The real site file is
+##!      registered in one of two ways:
+##!        - copy the example to lbl.cfg next to this file: it is then
+##!          registered automatically (git ignores *.cfg, so it is never
+##!          committed by accident), or
+##!        - keep it elsewhere and register it in local.zeek with
+##!              redef Config::config_files += { "/path/to/lbl.cfg" };
 ##!      Never set the same option in two config files: the Config
 ##!      framework does not order files.
 ##!   2. Loads notice-policy.zeek: every finding goes to notice.log
@@ -47,3 +50,8 @@ export {
 }
 
 @load ./notice-policy
+
+# A site config file next to this file is registered if it exists.
+@if ( file_size(fmt("%s/lbl.cfg", @DIR)) >= 0 )
+redef Config::config_files += { fmt("%s/lbl.cfg", @DIR) };
+@endif

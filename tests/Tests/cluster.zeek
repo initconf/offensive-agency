@@ -8,6 +8,9 @@
 # @TEST-PORT: LOG_PULL_PORT
 #
 # @TEST-EXEC: chmod +x ./check-log.sh
+# The nodes run in subdirectories with ".." on ZEEKPATH: make the package loadable from
+# there by a fixed name, whatever the checkout directory is called.
+# @TEST-EXEC: ln -s $PACKAGE package-under-test
 # @TEST-EXEC: cp $FILES/zeromq/cluster-layout-no-logger.zeek cluster-layout.zeek
 # @TEST-EXEC: cp $FILES/zeromq/test-bootstrap.zeek zeromq-test-bootstrap.zeek
 #
@@ -37,11 +40,13 @@
 @load base/protocols/http
 @load base/protocols/ssl
 
-@load offensive-agency/scripts
+@load package-under-test
 
 redef Log::default_rotation_interval = 0sec;
 redef Log::flush_interval = 0.01sec;
 redef OffensiveAgency::feed_file = getenv("TEST_FILES") + "/feed.ndjson";
+# The manager runs on the wall clock against a fixed fixture: no staleness.
+redef OffensiveAgency::stale_after = 3650 days;
 
 # JSON mirror of the package log, to prove filters fan out once.
 event zeek_init() &priority=-10
@@ -117,7 +122,8 @@ event zeek_init() &priority=100
 hook Intel::indicator_inserted(indicator: string, indicator_type: Intel::Type)
 	{
 	add have[indicator];
-	if ( |have| == 6 )
+	# 6 feed indicators minus 45.33.1.13 (URL-only IP, not watched).
+	if ( |have| == 5 )
 		continue_processing();
 	}
 

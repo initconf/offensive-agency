@@ -60,6 +60,9 @@ export {
 		network:    FeedNetwork &optional;
 		domains:    vector of FeedDomain &optional;
 		cohosting:  FeedCohosting &optional;
+		## How the host was found: "ctiscan" (scanned), "external"
+		## (another source), "ctiurl" (a listed URL's domain resolved here).
+		sources:    vector of string &optional;
 	};
 
 	## Force a fetch now (e.g. from a broker/zeekctl hook or a test).
@@ -106,6 +109,17 @@ function level_ok(level: string): bool
 	if ( min_level == "probable" )
 		return level == "confirmed" || level == "probable";
 	return level == "confirmed";
+	}
+
+# Known only through URL resolution: no scan or other source saw it.
+function url_only(h: FeedHost): bool
+	{
+	if ( ! h?$sources || |h$sources| == 0 )
+		return F;
+	for ( i in h$sources )
+		if ( h$sources[i] != "ctiurl" )
+			return F;
+	return T;
 	}
 
 function feed_problem(what: string, detail: string)
@@ -431,6 +445,8 @@ function apply(hosts: vector of FeedHost)
 			next;
 		if ( kind == "cdn" && ! include_cdn_ips )
 			next;
+		if ( ! watch_url_only_ips && url_only(h) )
+			next;
 
 		local age = ref - day(h$last_seen);
 		if ( age > max_ip_age )
@@ -559,7 +575,7 @@ event zeek_init()
 	for ( id in set("OffensiveAgency::min_level", "OffensiveAgency::include_cdn_ips",
 	                "OffensiveAgency::max_ip_age", "OffensiveAgency::max_cloud_ip_age",
 	                "OffensiveAgency::watch_ips", "OffensiveAgency::watch_domains",
-	                "OffensiveAgency::ignore_indicators") )
+	                "OffensiveAgency::ignore_indicators", "OffensiveAgency::watch_url_only_ips") )
 		Option::set_change_handler(id, on_filter_change);
 
 	Option::set_change_handler("OffensiveAgency::feed_url", on_source_change);

@@ -159,6 +159,13 @@ export {
 	## names are still watched.
 	option include_cdn_ips = F;
 
+	## Insert IPs the feed knows only because a listed URL's domain
+	## resolved there (source "ctiurl" alone). Off by default: those are
+	## often shared front-ends (Google, Vercel, ...) mislabelled as cloud
+	## or hosting, and the domain itself is watched anyway. IPs also found
+	## by scanning or by another source are always watched.
+	option watch_url_only_ips = F;
+
 	## Only watch IPs last seen within this long before the feed's newest
 	## observation (the feed's active window is 7 days).
 	option max_ip_age = 7 days;
