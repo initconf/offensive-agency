@@ -3,6 +3,17 @@
 Versions are git tags. Each section is the message of that release's commit in
 the public repository.
 
+## v1.3.0
+
+Site settings load with the package.
+
+- When `scripts/lbl/lbl.cfg` exists, loading the package loads the site add-on
+  and registers the file: one `@load`, no second line to remember. Without the
+  file nothing changes. An explicit `@load offensive-agency/lbl` still works
+  and is still needed for a config file kept elsewhere.
+- `OFFENSIVE_AGENCY_NO_SITE` in Zeek's environment switches this off; the tests
+  set it so that they give the same results with and without a site file.
+
 ## v1.2.1
 
 - Tests: the cluster test also runs on Zeek 8.x. Its vendored ZeroMQ helper used a cast that only Zeek 9 parses, so the test failed there; detection was not affected.

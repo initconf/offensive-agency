@@ -1,9 +1,13 @@
 ##! offensive-agency: LBL site add-on.
 ##!
-##! NOT loaded by the package's default __load__. LBL loads it explicitly,
-##! after the package:
+##! Loaded by the package's __load__.zeek when lbl.cfg exists next to this
+##! file, so one line is enough:
 ##!
 ##!     @load offensive-agency
+##!
+##! Without that file it is not loaded; to use it with a config file kept
+##! elsewhere, load it explicitly after the package:
+##!
 ##!     @load offensive-agency/lbl
 ##!
 ##! It does two things:
@@ -11,10 +15,11 @@
 ##!      never-drop nets, drop switch). The package ships only
 ##!      lbl.cfg.example (placeholder values). The real site file is
 ##!      registered in one of two ways:
-##!        - copy the example to lbl.cfg next to this file: it is then
-##!          registered automatically (git ignores *.cfg, so it is never
-##!          committed by accident), or
-##!        - keep it elsewhere and register it in local.zeek with
+##!        - copy the example to lbl.cfg next to this file: the package
+##!          then loads this add-on and registers the file by itself (git
+##!          ignores *.cfg, so it is never committed by accident), or
+##!        - keep it elsewhere, load this add-on, and register the file in
+##!          local.zeek with
 ##!              redef Config::config_files += { "/path/to/lbl.cfg" };
 ##!      Never set the same option in two config files: the Config
 ##!      framework does not order files.

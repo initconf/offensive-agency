@@ -212,19 +212,30 @@ Inbound_From_Agent_Host, Agent_Domain_Contact) with a message that says
 
 LBL add-on
 ----------
-Not loaded by default. At LBL::
+A site add-on with a notice policy and a site config file. It needs no second
+``@load``: when ``scripts/lbl/lbl.cfg`` exists, loading the package loads the
+add-on and registers the file::
 
         @load offensive-agency
-        @load offensive-agency/lbl
 
 Site settings (feed/ThreatDefence file locations, authorised scanners in
-``ignore_hosts``, ``lbl_drop_inbound``, never-drop nets) live in a site config
-file that is never part of the package. The package ships only
-``scripts/lbl/lbl.cfg.example`` with placeholder values; copy it, fill it in,
-and either save it as ``scripts/lbl/lbl.cfg`` (registered automatically when
-present; git ignores it) or keep it elsewhere and register it in local.zeek::
+``ignore_hosts``, ``lbl_drop_inbound``, never-drop nets) live in that site
+config file, which is never part of the public package. The package ships only
+``scripts/lbl/lbl.cfg.example`` with placeholder values; copy it to
+``scripts/lbl/lbl.cfg`` and fill it in (git ignores it). Without the file the
+add-on is not loaded and the package runs with its defaults.
 
+To keep the file elsewhere (do this with ``zkg``, whose upgrades replace the
+installed package directory), load the add-on explicitly and register the file
+in local.zeek::
+
+        @load offensive-agency/lbl
         redef Config::config_files += { "/path/to/lbl.cfg" };
+
+(``offensive-agency/lbl`` is the path for a zkg install; from a clone it is
+``offensive-agency/scripts/lbl``.) Loading the add-on explicitly as well as
+automatically does no harm. Setting ``OFFENSIVE_AGENCY_NO_SITE`` in Zeek's
+environment switches the automatic loading off.
 
 The add-on also loads ``scripts/lbl/notice-policy.zeek``: ACTION_LOG
 (notice.log, no notice_alarm.log) for every finding; ACTION_EMAIL for

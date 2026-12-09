@@ -20,9 +20,10 @@ description =
     skimmer and attack-source hosts), fetched by cron with
     tools/fetch-threatdefence.sh (python3) and read via the td_file option.
     .
-    All tunables are Config framework options (no redef needed). An opt-in
-    LBL site add-on (offensive-agency/lbl) adds site values and notice actions.
-version = 1.2.0
+    All tunables are Config framework options (no redef needed). A site
+    add-on (offensive-agency/lbl) adds site values and notice actions; it is
+    loaded with the package when its config file scripts/lbl/lbl.cfg exists.
+version = 1.3.0
 script_dir = scripts
 tags =
     intel
